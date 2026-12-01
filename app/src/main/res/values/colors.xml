@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="cyber_bg">#0A0A0A</color>
-    <color name="cyber_card">#121215</color>
-    <color name="cyber_line">#2A2A31</color>
-    <color name="cyber_red">#FF2D55</color>
-    <color name="cyber_orange">#FF5722</color>
-    <color name="cyber_text">#F4F4F6</color>
-    <color name="cyber_muted">#9A9AA4</color>
+    <color name="sx_bg">#121214</color>
+    <color name="sx_surface">#1B1B1F</color>
+    <color name="sx_surface_hi">#25252B</color>
+    <color name="sx_line">#30303A</color>
+    <color name="sx_pink">#FF2E93</color>
+    <color name="sx_pink_soft">#D98AB5</color>
+    <color name="sx_text">#F5F5F7</color>
+    <color name="sx_muted">#A3A3AE</color>
 </resources>
