@@ -60,6 +60,8 @@ import com.vstretch.app.motion.ToastHost
 import com.vstretch.app.motion.ToastType
 import com.vstretch.app.audio.AudioPage
 import com.vstretch.app.audio.AudioStudio
+import com.vstretch.app.network.NetworkEngine
+import com.vstretch.app.network.ui.NetworkPage
 import rikka.shizuku.Shizuku
 import java.util.Locale
 import kotlin.math.max
@@ -109,6 +111,9 @@ class MainActivity : Activity() {
     /** Gaming Audio Studio (trang thứ 6). UI chỉ quan sát AudioStudio; mọi thao tác gọi lại AudioStudio. */
     private val audio by lazy { AudioPage(this) { toast(it) } }
 
+    /** Network Booster (trang thứ 7). UI chỉ quan sát NetworkEngine; mọi thao tác gọi lại NetworkEngine. */
+    private val network by lazy { NetworkPage(this) { toast(it) } }
+
     private val ui = Handler(Looper.getMainLooper())
     private val buildRun = Runnable { doBuild() }
     private val loadTimeout = Runnable { if (dev == null) { devLoadFailed = true; buildUi() } }
@@ -124,6 +129,9 @@ class MainActivity : Activity() {
         uiPrefs = UiPrefs(this)
         MotionPreferences.refresh(this)
         AudioStudio.listener = { runOnUiThread { if (page == 5) buildUi() } }
+        NetworkEngine.init(this)
+        NetworkEngine.onStructure = { runOnUiThread { if (page == 6) buildUi() } }
+        NetworkEngine.onLive = { runOnUiThread { if (page == 6) network.refreshLive() } }
         setupEdgeToEdge()
         Shizuku.addBinderReceivedListenerSticky(binderL)
         Shizuku.addBinderDeadListener(deadL)
@@ -137,6 +145,8 @@ class MainActivity : Activity() {
         MotionPreferences.refresh(this)
         glow?.setRunning(page == 0)
         AudioStudio.visible(this, page == 5)
+        NetworkEngine.onAppResume(this)
+        NetworkEngine.setVisible(this, page == 6)
         // Cửa sổ nổi bật/tắt -> cập nhật giao diện đúng 1 lần (thay cho hẹn giờ)
         FloatingService.onState = { runOnUiThread { buildUi() } }
         Shizu.ensureBound(); reload()
@@ -146,6 +156,8 @@ class MainActivity : Activity() {
         FloatingService.onState = null
         glow?.setRunning(false)          // dừng ambient khi app ở nền
         AudioStudio.visible(this, false)  // hủy đăng ký receiver DTS khi ra nền
+        NetworkEngine.setVisible(this, false)   // gỡ NetworkCallback nếu không có phiên giám sát
+        NetworkEngine.onAppPause()
         super.onPause()
     }
 
@@ -154,6 +166,9 @@ class MainActivity : Activity() {
         ui.removeCallbacks(buildRun)
         AudioStudio.listener = null        // tránh giữ tham chiếu Activity
         AudioStudio.visible(this, false)
+        NetworkEngine.onStructure = null
+        NetworkEngine.onLive = null
+        NetworkEngine.setVisible(this, false)
         sheet?.cancelAnimations()
         palette?.cancelAnimations()
         Shizuku.removeBinderReceivedListener(binderL)
@@ -295,7 +310,8 @@ class MainActivity : Activity() {
         PageDef("Game", R.drawable.ic_nav_game),
         PageDef("Công cụ", R.drawable.ic_nav_tools),
         PageDef("Thiết bị", R.drawable.ic_nav_device),
-        PageDef("Âm thanh", R.drawable.ic_nav_audio)
+        PageDef("Âm thanh", R.drawable.ic_nav_audio),
+        PageDef("Mạng", R.drawable.ic_nav_network)
     )
 
     /** Dựng khung (và khi đổi cấu hình): sidebar (tablet) hoặc thanh dưới (điện thoại), vùng trang, dock, sheet, palette, toast. */
@@ -415,6 +431,7 @@ class MainActivity : Activity() {
         pageHost?.show(sv, dir)
         glow?.setRunning(i == 0)
         AudioStudio.visible(this, i == 5)      // giữ receiver DTS chỉ khi trang Âm thanh hiển thị
+        NetworkEngine.setVisible(this, i == 6) // chỉ giữ NetworkCallback khi trang Mạng hiển thị hoặc đang giám sát
         if (MotionMemory.visitedPages.add(i)) MotionPresets.stagger(cards)
     }
 
@@ -441,7 +458,8 @@ class MainActivity : Activity() {
             2 -> listOf(gameCard())
             3 -> listOf(tileCard(), floatCard(), appearanceCard())
             4 -> listOf(deviceCard(d))
-            else -> audio.cards()
+            5 -> audio.cards()
+            else -> network.cards()
         }
         h.removeAllViews()
         val ncol = columns()

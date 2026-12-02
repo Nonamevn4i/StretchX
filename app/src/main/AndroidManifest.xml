@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -7,6 +8,15 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Gaming Audio Studio: quyền DTS (protection level normal, tự được cấp khi cài) -->
     <uses-permission android:name="com.dts.permission.DTS_EFFECT" />
+
+    <!-- Network Booster: đo ping (TCP/UDP), trạng thái Wi-Fi, lưu lượng. Không root/Shizuku/VPN/Accessibility. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Quyền đặc biệt (người dùng tự bật trong Cài đặt): tự phát hiện game + thống kê theo ứng dụng. Không bắt buộc. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+    <!-- CHỈ để Android cho phép đọc tên Wi-Fi (SSID). Không định vị, không lưu. Không bắt buộc. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
@@ -89,6 +99,16 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="game_session_display_restore" />
+        </service>
+
+        <!-- Network Booster: chỉ chạy khi đang giám sát hoặc đang chờ game; có thông báo kèm nút Dừng -->
+        <service
+            android:name=".network.NetworkBoosterService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="network_quality_monitoring" />
         </service>
 
         <service
